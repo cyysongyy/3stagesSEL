@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>四色情緒小勇士 RPG</title>
+<style>
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+        text-align: center;
+        margin: 0;
+        padding: 15px;
+        background: #f0f4ff;
+    }
+    h1 {
+        font-size: 26px;
+        margin-bottom: 5px;
+    }
+    h2 {
+        font-size: 20px;
+        margin-top: 10px;
+        margin-bottom: 10px;
+    }
+    #gameContainer {
+        max-width: 720px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        padding: 15px;
+    }
+    .small-text { font-size: 13px; color: #555; }
+
+    .player-area {
+        margin: 10px 0 15px 0;
+        padding: 8px;
+        border-radius: 12px;
+        background: #eef5ff;
+        font-size: 14px;
+    }
+    .player-name {
+        font-weight: bold;
+        font-size: 18px;
+    }
+    .player-list {
+        margin-top: 6px;
+        font-size: 13px;
+    }
+
+    .input-row {
+        margin: 10px 0;
+    }
+    input[type="text"] {
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 14px;
+        width: 60%;
+        max-width: 260px;
+    }
+    button {
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: none;
+        font-size: 14px;
+        margin: 4px;
+        cursor: pointer;
+    }
+    button:active {
+        transform: scale(0.96);
+    }
+
+    .emo-btn {
+        display: inline-block;
+        min-width: 110px;
+        padding: 14px 10px;
+        border-radius: 18px;
+        color: white;
+        font-size: 18px;
+        margin: 6px;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+        animation: float 2s infinite ease-in-out;
+    }
+    #btn-red    { background: #e74c3c; }
+    #btn-yellow { background: #f1c40f; color: #000; }
+    #btn-blue   { background: #3498db; }
+    #btn-green  { background: #2ecc71; }
+
+    @keyframes float {
+        0%   { transform: translateY(0); }
+        50%  { transform: translateY(-4px); }
+        100% { transform: translateY(0); }
+    }
+
+    .choice-btn {
+        display: block;
+        width: 85%;
+        max-width: 320px;
+        margin: 8px auto;
+        padding: 10px 12px;
+        border-radius: 14px;
+        text-align: center;
+        background: #eef2ff;
+        font-size: 15px;
+    }
+    .choice-btn:hover {
+        background: #dde5ff;
+    }
+
+    #stageBox {
+        margin-top: 12px;
+        font-size: 17px;
+        line-height: 1.5;
+        padding: 10px;
+        min-height: 140px;
+    }
+
+    .role-card {
+        margin-top: 6px;
+        padding: 10px;
+        border-radius: 12px;
+        background: #fff7e6;
+        font-size: 14px;
+    }
+    .role-emoji {
+        font-size: 38px;
+        display: block;
+        animation: wiggle 1.3s infinite;
+    }
+    @keyframes wiggle {
+        0%   { transform: rotate(0deg); }
+        25%  { transform: rotate(-3deg); }
+        50%  { transform: rotate(3deg); }
+        75%  { transform: rotate(-3deg); }
+        100% { transform: rotate(0deg); }
+    }
+
+    .tag {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #e5ebff;
+        font-size: 11px;
+        margin: 0 3px;
+    }
+
+    .score-tag {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: #ffe8a3;
+        font-size: 12px;
+        margin-left: 4px;
+    }
+
+    .stage-label {
+        font-size: 13px;
+        color: #666;
+        margin-bottom: 4px;
+    }
+
+    .hero-img {
+        width: 100%;
+        max-width: 540px;
+        border-radius: 16px;
+        margin-bottom: 10px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+
+    .role-image {
+        width: 100%;
+        max-width: 420px;
+        border-radius: 14px;
+        margin: 6px auto 0 auto;
+        display: block;
+    }
+</style>
+</head>
+<body>
+
+<div id="gameContainer">
+    <img src="img/title.png" alt="SEL RPG Title" class="hero-img">
+    <h1>🎮 四色情緒小勇士 RPG</h1>
+    <div class="small-text">
+        三階段 SEL · 多人輪流作答 · 情緒小隊長出任務！
+    </div>
+
+    <!-- 玩家區 -->
+    <div class="player-area" id="playerArea">
+        <div><strong>步驟 1：</strong>請輸入玩家名字（最多 4 位），可以是一個小組、座號或暱稱。</div>
+        <div class="input-row">
+            <input type="text" id="playerNameInput" placeholder="輸入名字，如：芊妤、小組一…">
+            <button onclick="addPlayer()">加入玩家</button>
+        </div>
+        <div class="player-list" id="playerList"></div>
+        <button onclick="startGame()">🚀 開始遊戲（單人也可以）</button>
+    </div>
+
+    <!-- 當前玩家與分數 -->
+    <div class="player-area" id="currentPlayerBox" style="display:none;">
+        <div>目前輪到：</div>
+        <div class="player-name" id="currentPlayerName">?</div>
+        <span class="score-tag" id="currentPlayerScore">分數：0</span>
+        <div class="player-list small-text" id="allScores"></div>
+    </div>
+
+    <!-- 遊戲主舞台 -->
+    <div id="stageBox">
+        👆 先建立玩家，再開始遊戲。<br>
+        每一回合：玩家選一種顏色 →<br>
+        ✅ 第 1 階段：覺察情緒<br>
+        ✅ 第 2 階段：處理情緒<br>
+        ✅ 第 3 階段：行動與分享
+    </div>
+
+    <!-- 顏色按鈕 -->
+    <h2 id="emotionTitle" style="display:none;">選擇你現在最像哪一種顏色／情緒？</h2>
+    <div id="emotionButtons" style="display:none;">
+        <div id="btn-red" class="emo-btn" onclick="selectEmotion('red')">🔴 生氣<br><span style="font-size:14px;">RED · Angry</span></div>
+        <div id="btn-yellow" class="emo-btn" onclick="selectEmotion('yellow')">🟡 焦慮<br><span style="font-size:14px;">YELLOW · Anxious</span></div><br>
+        <div id="btn-blue" class="emo-btn" onclick="selectEmotion('blue')">🔵 沮喪<br><span style="font-size:14px;">BLUE · Sad</span></div>
+        <div id="btn-green" class="emo-btn" onclick="selectEmotion('green')">🟢 快樂<br><span style="font-size:14px;">GREEN · Happy</span></div>
+    </div>
+
+</div>
+
+<script>
+// ========= 簡單 Beep 音效（不用音檔） =========
+let audioCtx;
+function playBeep(success = true) {
+    try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = success ? 900 : 220;
+        gain.gain.value = 0.1;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        setTimeout(() => osc.stop(), 160);
+    } catch(e) {
+        // 一些舊裝置可能不支援，沒關係就安靜地略過
+    }
+}
+
+// ========= 玩家資料 =========
+let players = [];
+let currentPlayerIndex = 0;
+
+// 情緒與角色設定
+const emotionData = {
+    red: {
+        colorName: "紅色",
+        emoZh: "生氣",
+        emoEn: "Angry",
+        roleName: "噴火龍",
+        roleEmoji: "🐲",
+        roleStory: "噴火龍一生氣就想噴火，今天牠想學會「不亂噴火」，只讓火變成小小火花。",
+        roleImg: "img/dragon.png",
+        stage2Options: [
+            "先停下來，深呼吸 5 下再說話",
+            "立刻大吼大叫，把所有人罵一頓",
+            "摔東西、踢椅子，宣洩完就好"
+        ],
+        stage2Correct: "先停下來，深呼吸 5 下再說話",
+        stage3Action: "找一個人好好說出「為什麼我會生氣」，而不是只吼出來。"
+    },
+    yellow: {
+        colorName: "黃色",
+        emoZh: "焦慮",
+        emoEn: "Anxious",
+        roleName: "溫柔巨人",
+        roleEmoji: "🦣",
+        roleStory: "巨人一緊張就一直在心裡踩大步，以為世界要垮了，其實他只需要慢一點。",
+        roleImg: "img/giant.png",
+        stage2Options: [
+            "做 3 次慢慢的腹式呼吸，告訴自己：先專心在此刻",
+            "一直想像最糟糕的情況，把自己嚇到不行",
+            "假裝沒事，所有擔心都塞在心裡不說"
+        ],
+        stage2Correct: "做 3 次慢慢的腹式呼吸，告訴自己：先專心在此刻",
+        stage3Action: "把你最擔心的一件事寫下來，請一位大人或朋友陪你一起想辦法。"
+    },
+    blue: {
+        colorName: "藍色",
+        emoZh: "沮喪",
+        emoEn: "Sad",
+        roleName: "小魔術師",
+        roleEmoji: "🧙‍♀️",
+        roleStory: "小魔術師今天覺得魔法變弱了，以為自己什麼都做不好。",
+        roleImg: "img/wizard.png",
+        stage2Options: [
+            "找一個值得信任的人聊聊，說出自己的難過",
+            "躲起來整天不說話，假裝自己消失",
+            "一直罵自己「我最爛」「我沒用」"
+        ],
+        stage2Correct: "找一個值得信任的人聊聊，說出自己的難過",
+        stage3Action: "寫下今天你仍然做得到的三件小事，當作自己的小魔法。"
+    },
+    green: {
+        colorName: "綠色",
+        emoZh: "快樂",
+        emoEn: "Happy",
+        roleName: "森林守護者",
+        roleEmoji: "🧚‍♂️",
+        roleStory: "森林守護者的快樂像光一樣，可以照亮別人，也可以只自己藏起來。",
+        roleImg: "img/guardian.png",
+        stage2Options: [
+            "和朋友或家人分享好消息，一起開心",
+            "故意在別人難過時炫耀自己有多幸運",
+            "假裝沒什麼，不讓別人知道你的好事"
+        ],
+        stage2Correct: "和朋友或家人分享好消息，一起開心",
+        stage3Action: "想一個方法，把你的好心情分享出去：一句鼓勵、一個擁抱或一個小幫忙。"
+    }
+};
+
+let currentEmotionKey = null;
+
+// ========= 玩家相關函式 =========
+function addPlayer() {
+    const input = document.getElementById("playerNameInput");
+    const name = input.value.trim();
+    if (!name) return;
+    if (players.length >= 4) {
+        alert("最多 4 位玩家，可用『小組一、小組二』代表一組人一起玩。");
+        return;
+    }
+    players.push({ name, score: 0 });
+    input.value = "";
+    renderPlayerList();
+}
+
+function renderPlayerList() {
+    const listDiv = document.getElementById("playerList");
+    if (players.length === 0) {
+        listDiv.textContent = "目前還沒有玩家，請先加入。";
+        return;
+    }
+    listDiv.innerHTML = "已加入玩家： " + players
+        .map((p, idx) => (idx+1) + ". " + p.name)
+        .join(" , ");
+}
+
+function startGame() {
+    if (players.length === 0) {
+        // 若沒玩家，就自動建立一個
+        players.push({ name: "小勇士", score: 0 });
+    }
+    currentPlayerIndex = 0;
+    document.getElementById("playerArea").style.display = "none";
+    document.getElementById("currentPlayerBox").style.display = "block";
+    document.getElementById("emotionButtons").style.display = "block";
+    document.getElementById("emotionTitle").style.display = "block";
+    setCurrentPlayerDisplay();
+    showStage0Intro();
+}
+
+function setCurrentPlayerDisplay() {
+    const p = players[currentPlayerIndex];
+    document.getElementById("currentPlayerName").textContent = p.name;
+    document.getElementById("currentPlayerScore").textContent = "分數：" + p.score;
+
+    const all = players.map(pl => pl.name + "：" + pl.score + " 分").join(" ｜ ");
+    document.getElementById("allScores").textContent = all;
+}
+
+function nextPlayerTurn() {
+    currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
+    setCurrentPlayerDisplay();
+}
+
+// ========= 遊戲流程 =========
+function showStage0Intro() {
+    document.getElementById("stageBox").innerHTML =
+        '<div class="stage-label">第 0 步：情緒暖身</div>' +
+        "👋 現在輪到 <strong>" + players[currentPlayerIndex].name + "</strong>。<br>" +
+        "請看看自己現在比較像哪一種顏色／情緒？<br>" +
+        '<span class="tag">紅：生氣</span>' +
+        '<span class="tag">黃：焦慮</span>' +
+        '<span class="tag">藍：沮喪</span>' +
+        '<span class="tag">綠：快樂</span><br>' +
+        "選好後，點下面其中一個顏色開始第 1 階段。";
+}
+
+function selectEmotion(key) {
+    currentEmotionKey = key;
+    const data = emotionData[key];
+
+    playBeep(true);
+
+    // 第 1 階段：覺察 + 角色介紹
+    document.getElementById("stageBox").innerHTML =
+        '<div class="stage-label">第 1 階段：覺察情緒（Identify）</div>' +
+        "你選擇了 <strong>" + data.colorName + "</strong>，代表你現在比較像是：<br>" +
+        "<strong>" + data.emoZh + "（" + data.emoEn + "）</strong>。<br><br>" +
+        '<img src="' + data.roleImg + '" alt="' + data.roleName + '" class="role-image">' +
+        '<div class="role-card">' +
+        '<span class="role-emoji">' + data.roleEmoji + '</span>' +
+        "<strong>" + data.roleName + "</strong><br>" +
+        data.roleStory +
+        "</div><br>" +
+        "想一想：<br>最近有哪一件事，讓你變成這種顏色呢？（可以在心裡想或跟同學分享）<br><br>" +
+        '<button onclick="goStage2()">➡ 前往第 2 階段：學會好方法</button>';
+}
+
+// 第 2 階段：處理情緒
+function goStage2() {
+    const data = emotionData[currentEmotionKey];
+    const ops = data.stage2Options;
+    document.getElementById("stageBox").innerHTML =
+        '<div class="stage-label">第 2 階段：處理情緒（Manage）</div>' +
+        "當你感到 <strong>" + data.emoZh + "</strong> 的時候，<br>" +
+        "請幫助「" + data.roleName + "」選出一個 <strong>真正有幫助</strong> 的方法：<br><br>" +
+        ops.map(o =>
+            '<button class="choice-btn" onclick="checkStage2Answer(\'' + escapeForAttr(o) + '\')">' +
+            o + "</button>"
+        ).join("") +
+        '<br><div class="small-text">（答對可得 1 分喔！）</div>';
+}
+
+function escapeForAttr(text) {
+    // 簡單處理引號，避免破壞 onclick
+    return text.replace(/'/g, "\'");
+}
+
+function checkStage2Answer(choiceRaw) {
+    const data = emotionData[currentEmotionKey];
+    const choice = choiceRaw.replace(/\\'/g, "'");
+    if (choice === data.stage2Correct) {
+        playBeep(true);
+        // 加分
+        players[currentPlayerIndex].score += 1;
+        setCurrentPlayerDisplay();
+
+        document.getElementById("stageBox").innerHTML =
+            "🎉 太棒了！你選中了真正能幫助「" + data.roleName + "」的好方法。<br>" +
+            "你獲得 <strong>1 分</strong>！<br><br>" +
+            '<button onclick="goStage3()">➡ 第 3 階段：行動與分享</button>';
+    } else {
+        playBeep(false);
+        document.getElementById("stageBox").innerHTML =
+            "⚠️ 這個方法聽起來不太能幫助情緒變好。<br>" +
+            "想一想，哪一個方法比較「溫柔、負責、對自己與別人都安全」？<br><br>" +
+            '<button onclick="goStage2()">🔁 再選一次</button>';
+    }
+}
+
+// 第 3 階段：行動
+function goStage3() {
+    const data = emotionData[currentEmotionKey];
+    document.getElementById("stageBox").innerHTML =
+        '<div class="stage-label">第 3 階段：行動（Apply / Social Skills）</div>' +
+        "當你成功處理「" + data.emoZh + "」之後，<br>" +
+        "今天可以試試看的下一步行動是：<br><br>" +
+        "👉 <strong>" + data.stage3Action + "</strong><br><br>" +
+        "請 <strong>" + players[currentPlayerIndex].name + "</strong> 大聲唸一次，<br>" +
+        "或者自己在心裡默念一次，當成今天的小任務。<br><br>" +
+        '<button onclick="endTurn()">✅ 結束這一回合，換下一位</button>';
+}
+
+function endTurn() {
+    nextPlayerTurn();
+    showStage0Intro();
+}
+
+// ========= END =========
+</script>
+
+</body>
+</html>
